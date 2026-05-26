@@ -21,12 +21,12 @@ include_guard(GLOBAL)
 set(CMAKE_C_COMPILER cc)
 set(CMAKE_CXX_COMPILER c++)
 
-if(PROJ_BUILDSYS_SANITIZER STREQUAL "MaxSan")
+if(PROJ_BUILDSYS_SANITIZER STREQUAL "TSan")
+    set(SANITIZER_FLAGS "-fsanitize=thread")
+else()
     set(SANITIZER_FLAGS
         "-fsanitize=address -fsanitize=pointer-compare -fsanitize=pointer-subtract -fsanitize=undefined" # -fsanitize=thread"
     )
-elseif(PROJ_BUILDSYS_SANITIZER STREQUAL "TSan")
-    set(SANITIZER_FLAGS "-fsanitize=thread")
 endif()
 
 set(ERROR_FLAGS "-Wall -Wextra -Wpedantic -Werror -Wconversion -Wcast-align -Wunused -Wshadow")

@@ -4,6 +4,7 @@ project(pebble.allocator)
 
 set(CMAKE_CXX_STANDARD 23)
 
+# bump allocator implementation
 add_library(pebble.bump_allocator STATIC)
 target_sources(pebble.bump_allocator
   PRIVATE
@@ -19,7 +20,7 @@ target_sources(pebble.bump_allocator
 )
 set_target_properties(pebble.bump_allocator
   PROPERTIES VERIFY_INTERFACE_HEADER_SETS ON)
-
+# free list allocator implementation
 add_library(pebble.free_list_allocator STATIC)
 target_sources(pebble.free_list_allocator
   PRIVATE

@@ -96,16 +96,58 @@ void* pebble::VariableSizeFreeListAllocator::raw_alloc(
 }
 
 void pebble::VariableSizeFreeListAllocator::raw_dealloc(void* const ptr,
-                                                        std::size_t n) {
+                                                        const std::size_t n) {
   if (n == 0) return;
-  auto free_chunk{static_cast<FreeChunk* const>(ptr)};
-  free_chunk->size = determine_chunk_size(static_cast<std::byte*>(ptr), n);
-  free_chunk->next_chunk = m_free_list_start;
-  m_free_list_start = free_chunk;
+  auto dealloc_front{static_cast<std::byte*>(ptr)};
+  std::size_t chunk_size{determine_chunk_size(static_cast<std::byte*>(ptr), n)};
+  // merge with existing free chunks
+  FreeChunk* prev_chunk{nullptr};
+  for (FreeChunk* current_chunk{m_free_list_start}; current_chunk != nullptr;
+       current_chunk = current_chunk->next_chunk) {
+    if (dealloc_front ==
+        (reinterpret_cast<std::byte*>(current_chunk) + current_chunk->size)) {
+      dealloc_front = reinterpret_cast<std::byte*>(current_chunk);
+      chunk_size += current_chunk->size;
+      if (prev_chunk != nullptr) {
+        prev_chunk->next_chunk = current_chunk->next_chunk;
+      } else {
+        m_free_list_start = current_chunk->next_chunk;
+      }
+    } else if ((dealloc_front + chunk_size) ==
+               reinterpret_cast<std::byte*>(current_chunk)) {
+      chunk_size += current_chunk->size;
+      if (prev_chunk != nullptr) {
+        prev_chunk->next_chunk = current_chunk->next_chunk;
+      } else {
+        m_free_list_start = current_chunk->next_chunk;
+      }
+    } else {
+      prev_chunk = current_chunk;
+    }
+  }
+  if ((dealloc_front + chunk_size) == m_buffer_pos) {
+    // if the deallocated chunk touches the unallocated area
+    m_buffer_pos = dealloc_front;
+  } else {
+    // else insert as new free chunk
+    auto free_chunk{reinterpret_cast<FreeChunk* const>(dealloc_front)};
+    free_chunk->size = chunk_size;
+    free_chunk->next_chunk = m_free_list_start;
+    m_free_list_start = free_chunk;
+  }
 }
 
 std::size_t pebble::VariableSizeFreeListAllocator::get_buffer_offset() const {
   return static_cast<std::size_t>(m_buffer_pos - &(*m_buffer));
+}
+
+std::size_t pebble::VariableSizeFreeListAllocator::get_free_list_len() const {
+  std::size_t chunk_counter{0};
+  for (FreeChunk* free_chunk{m_free_list_start}; free_chunk != nullptr;
+       free_chunk = free_chunk->next_chunk) {
+    ++chunk_counter;
+  }
+  return chunk_counter;
 }
 
 static_assert(pebble::Allocator<pebble::VariableSizeFreeListAllocator>);

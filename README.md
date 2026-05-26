@@ -5,9 +5,9 @@ The idea is to iteratively improve the implementations through third party resou
 
 ## Repository structure
 
-The directory `src/` contains different allocator implementations:
+The directory `include/` and `src/` contain different allocator implementations:
 - `include/pebble/allocators/bump_allocator.hpp` - implement a bump allocator
-- `include/pebble/allocators/free_list_allocator.hpp` - implement a free list allocator (for fixed and variable sizes)
+- `include/pebble/allocators/free_list_allocator.hpp` - implement a free list allocator for variable sizes
 
 Future implementations are planned to be:
 - `include/pebble/allocators/pool_allocator.hpp` - implement a pool allocator
@@ -18,11 +18,11 @@ Future extensions could involve lock free lists, numa aware allocation, cache-li
 
 ## Testing
 
-Our test suites consist of unit tests that are created by hand which should cover core functionalities and common edge cases.
+The first type of tests in our test suite are unit tests which cover core functionalities and common edge cases.
 The second type of tests that we deploy are property tests driven by fuzzy input data discovery.
 Property tests allow us to state invariants for our allocators while fuzzy inputs are the result of exploring the program's input space in the search for problematic inputs.
 
-The `tests/` directory contains the code for the unit tests
+The `tests/` directory contains the code for the test suite.
 
 ## Experiments
 
@@ -45,9 +45,9 @@ The `benchmarks/` directory contains the code for the experiments and their benc
 ### Blog posts
 
 - [Allocator (C++)][https://en.wikipedia.org/wiki/Allocator_(C%2B%2B)] - helpful introductory article that outlines the history and role of allocators in C++.
-- https://www.modernescpp.com/index.php/memory-pool-allocators-with-jonathan-mueller/ - Jonathan Mueller's allocator implementation
-- https://www.foonathan.net/2016/03/boosting-pools-1/ - Jonathan Mueller's allocator implementation and its comparison to `Boost.Pool`
-- https://www.meetingcpp.com/blog/items/Increasing-Security--Fuzz-Testing-Cpp.html - comments on fuzzy testing
+- https://www.modernescpp.com/index.php/memory-pool-allocators-with-jonathan-mueller/ - Jonathan Mueller's allocator implementation.
+- https://www.foonathan.net/2016/03/boosting-pools-1/ - Jonathan Mueller's allocator implementation and its comparison to `Boost.Pool`.
+- https://www.meetingcpp.com/blog/items/Increasing-Security--Fuzz-Testing-Cpp.html - comments on fuzzy testing.
 - https://dmitrysoshnikov.com/compilers/writing-a-pool-allocator/
 - https://www.dgtlgrove.com/p/untangling-lifetimes-the-arena-allocator
 - https://screwjankgames.github.io/engine%20programming/2020/09/24/writing-your-own-memory-allocators.html

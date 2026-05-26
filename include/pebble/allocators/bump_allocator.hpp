@@ -32,6 +32,7 @@ class BumpAllocator {
   void raw_dealloc(void* const, const std::size_t) {}
 
   template <typename T>
+    requires(!std::is_array_v<T>)
   [[nodiscard]] T* alloc(std::size_t n = 1);
   template <typename T>
   void dealloc(T* const, const std::size_t) {}
@@ -67,6 +68,7 @@ class BumpAllocator {
 }  // namespace pebble
 
 template <typename T>
+  requires(!std::is_array_v<T>)
 T* pebble::BumpAllocator::alloc(std::size_t n) {
   if constexpr (std::is_array_v<T>)
     static_assert(false, "array expressions are not supported");
